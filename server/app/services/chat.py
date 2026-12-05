@@ -2,13 +2,10 @@ from __future__ import annotations
 
 import json
 from collections.abc import AsyncIterator
-from typing import TypeVar
 
 from ..config import SERVER_DIR, Settings
 from ..schemas import ChatRequest
 from .context import format_page_context
-
-T = TypeVar("T")
 
 SYSTEM_PROMPT = (SERVER_DIR / "app" / "prompts" / "system.md").read_text(encoding="utf-8").strip()
 
@@ -85,7 +82,7 @@ def build_messages(
     ]
 
 
-async def heartbeat(
+async def heartbeat[T](
     stream: AsyncIterator[T],
     *,
     interval: float = 15.0,

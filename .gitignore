@@ -15,6 +15,16 @@ __pycache__/
 .pyright/
 server/.venv/
 
+# Build output
+.output
+.wxt
+web-ext.config.ts
+
+# Test output
+coverage
+test-results
+playwright-report
+
 # Logs
 logs
 *.log

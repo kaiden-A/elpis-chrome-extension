@@ -12,8 +12,10 @@
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
     "compile": "tsc --noEmit",
+    "check": "npm run compile && npm run catalog:check && npm run smoke:page",
     "catalog:export": "tsx scripts/export-catalog.ts",
     "catalog:check": "tsx scripts/export-catalog.ts --check",
+    "smoke:page": "tsx scripts/page-context-smoke.ts",
     "postinstall": "wxt prepare"
   },
   "dependencies": {
@@ -30,6 +32,7 @@
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@wxt-dev/module-react": "^1.1.5",
+    "playwright": "^1.65.2",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "web-ext": "^10.5.0",

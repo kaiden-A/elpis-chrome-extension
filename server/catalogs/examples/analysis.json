@@ -1,0 +1,78 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "analysis_example",
+      "catalogId": "https://elpis.app/a2ui/catalog/v1",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": ["metrics", "chart", "table", "note"]
+        },
+        {
+          "id": "metrics",
+          "component": "Row",
+          "children": ["m1", "m2"]
+        },
+        {
+          "id": "m1",
+          "component": "MetricCard",
+          "label": "Monthly revenue",
+          "value": "$48.2k",
+          "delta": "+12.4%",
+          "trend": "up",
+          "sentiment": "positive",
+          "caption": "vs last month"
+        },
+        {
+          "id": "m2",
+          "component": "MetricCard",
+          "label": "Active accounts",
+          "value": "1,284",
+          "delta": "+3.1%",
+          "trend": "up",
+          "sentiment": "positive",
+          "caption": "vs last month"
+        },
+        {
+          "id": "chart",
+          "component": "Chart",
+          "kind": "bar",
+          "title": "Revenue by week",
+          "labels": ["W1", "W2", "W3", "W4"],
+          "series": [
+            {
+              "name": "Revenue",
+              "values": [8200, 9100, 10400, 11200],
+              "tone": "accent"
+            }
+          ],
+          "valueFormat": "currency",
+          "currency": "USD",
+          "caption": "From the table on the page"
+        },
+        {
+          "id": "table",
+          "component": "DataTable",
+          "title": "Exact values",
+          "columns": ["Week", "Revenue", "Change"],
+          "rows": [
+            ["W1", 8200, "—"],
+            ["W2", 9100, "+11.0%"],
+            ["W3", 10400, "+14.3%"],
+            ["W4", 11200, "+7.7%"]
+          ],
+          "align": ["left", "right", "right"]
+        },
+        {
+          "id": "note",
+          "component": "Callout",
+          "tone": "warning",
+          "title": "Assumption",
+          "body": "The figures above come from the table on this page. I did not estimate missing values."
+        }
+      ]
+    }
+  }
+]

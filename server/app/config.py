@@ -27,6 +27,10 @@ class Settings(BaseSettings):
     # Local auth.
     extension_token: str = ""
 
+    # Hosted sessions.
+    app_secret: str = ""
+    auth_session_days: int = 30
+
     # Elpis / LibreChat.
     elpis_url: str = Field(
         default="",
@@ -53,7 +57,10 @@ class Settings(BaseSettings):
     max_concurrent_streams: int = 2
 
     # Zitadel, used by the hosted auth phase.
-    zitadel_issuer: str = ""
+    zitadel_issuer: str = Field(
+        default="",
+        validation_alias=AliasChoices("ZITADEL_ISSUER", "ZITADEL_BASE_URL"),
+    )
     zitadel_client_id: str = ""
     zitadel_redirect_uri: str = ""
     database_url: str = ""
@@ -71,6 +78,14 @@ class Settings(BaseSettings):
     @property
     def elpis_configured(self) -> bool:
         return bool(self.elpis_base_url and self.elpis_agent_id and self.elpis_agent_api_key)
+
+    @property
+    def zitadel_configured(self) -> bool:
+        return bool(
+            self.zitadel_issuer
+            and self.zitadel_client_id
+            and len(self.app_secret) >= 32
+        )
 
     @property
     def allowed_origins(self) -> list[str]:

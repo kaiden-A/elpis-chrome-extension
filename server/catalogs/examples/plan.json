@@ -1,0 +1,67 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "plan_example",
+      "catalogId": "https://elpis.app/a2ui/catalog/v1",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "child": "body"
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": ["heading", "checklist", "timeline", "note"]
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "## Next steps"
+        },
+        {
+          "id": "checklist",
+          "component": "Checklist",
+          "title": "Before Friday",
+          "items": [
+            {"text": "Pull the three figures the report needs", "done": false},
+            {"text": "Draft the one-page summary", "done": false},
+            {"text": "Send the draft to the team", "done": false}
+          ]
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "title": "Suggested order",
+          "items": [
+            {
+              "title": "Collect the data",
+              "detail": "Use only the table already on this page.",
+              "meta": "Mon",
+              "status": "current"
+            },
+            {
+              "title": "Write the summary",
+              "detail": "One page, three points, one recommendation.",
+              "meta": "Wed",
+              "status": "upcoming"
+            },
+            {
+              "title": "Share for review",
+              "detail": "Ask for comments by Thursday afternoon.",
+              "meta": "Thu",
+              "status": "upcoming"
+            }
+          ]
+        },
+        {
+          "id": "note",
+          "component": "Callout",
+          "tone": "info",
+          "body": "I kept the plan short because the page does not list any hard deadlines."
+        }
+      ]
+    }
+  }
+]

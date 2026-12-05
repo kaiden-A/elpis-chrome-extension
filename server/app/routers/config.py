@@ -18,6 +18,8 @@ def public_config(settings: Annotated[Settings, Depends(get_settings)]) -> Publi
             "issuer": settings.zitadel_issuer,
             "clientId": settings.zitadel_client_id,
         }
+        if settings.zitadel_redirect_uri:
+            zitadel["redirectUri"] = settings.zitadel_redirect_uri
     return PublicConfig(
         authMode=settings.auth_mode,
         catalogId=settings.catalog_id,

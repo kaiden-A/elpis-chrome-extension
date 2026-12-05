@@ -1,0 +1,83 @@
+:root {
+  color-scheme: light dark;
+
+  --ec-paper: light-dark(#faf7ef, #11150f);
+  --ec-paper-2: light-dark(#f3ede0, #171c14);
+  --ec-surface: light-dark(#fffdf7, #1c221a);
+  --ec-surface-2: light-dark(#f8f3e8, #20271d);
+  --ec-ink: light-dark(#1e241d, #f0ead9);
+  --ec-ink-2: light-dark(#4c5548, #c9c3b2);
+  --ec-muted: light-dark(#7a8274, #909786);
+  --ec-line: light-dark(#e3dccb, #30382c);
+  --ec-line-strong: light-dark(#d1c7af, #46503e);
+  --ec-green: light-dark(#2f6b4f, #8fce9f);
+  --ec-green-strong: light-dark(#23533c, #b5e3c0);
+  --ec-green-soft: light-dark(#e5f0e7, #233426);
+  --ec-gold: light-dark(#b07f2c, #e0b96a);
+  --ec-gold-soft: light-dark(#f6ecd2, #3a2f1b);
+  --ec-red: light-dark(#a33a2f, #e79a8e);
+  --ec-red-soft: light-dark(#f8e4df, #3a221f);
+  --ec-blue: light-dark(#3f5f8a, #a9c4e8);
+  --ec-blue-soft: light-dark(#e6ecf5, #1f2a3a);
+  --ec-shadow: light-dark(0 1px 2px rgb(31 36 29 / 6%), 0 1px 2px rgb(0 0 0 / 40%));
+  --ec-shadow-lg: light-dark(0 18px 50px rgb(31 36 29 / 14%), 0 18px 50px rgb(0 0 0 / 50%));
+
+  --ec-chart-accent: light-dark(#2f6b4f, #8fce9f);
+  --ec-chart-gold: light-dark(#c0923a, #e0b96a);
+  --ec-chart-teal: light-dark(#3c7c80, #82cbd0);
+  --ec-chart-plum: light-dark(#76527e, #c4a3cc);
+  --ec-chart-muted: light-dark(#8a8f80, #8f9685);
+
+  --ec-font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --ec-font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --ec-font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  --ec-radius: 12px;
+  --ec-radius-lg: 18px;
+
+  /* A2UI Basic Catalog theme tokens. */
+  --a2ui-color-background: var(--ec-paper);
+  --a2ui-color-on-background: var(--ec-ink);
+  --a2ui-color-surface: var(--ec-surface);
+  --a2ui-color-on-surface: var(--ec-ink);
+  --a2ui-color-primary: var(--ec-green);
+  --a2ui-color-on-primary: light-dark(#ffffff, #0f160f);
+  --a2ui-color-primary-hover: var(--ec-green-strong);
+  --a2ui-color-primary-dark: var(--ec-green-strong);
+  --a2ui-color-primary-light: var(--ec-green-soft);
+  --a2ui-color-secondary: var(--ec-gold);
+  --a2ui-color-on-secondary: light-dark(#ffffff, #1b1508);
+  --a2ui-color-secondary-hover: var(--ec-gold);
+  --a2ui-color-secondary-dark: var(--ec-gold);
+  --a2ui-color-secondary-light: var(--ec-gold-soft);
+  --a2ui-color-border: var(--ec-line);
+  --a2ui-color-input: light-dark(#ffffff, #151a13);
+  --a2ui-color-on-input: var(--ec-ink);
+  --a2ui-border-radius: 12px;
+  --a2ui-border-width: 1px;
+  --a2ui-font-family-title: var(--ec-font-body);
+  --a2ui-font-family-monospace: var(--ec-font-mono);
+  --a2ui-font-size: 14px;
+  --a2ui-font-size-xs: 11px;
+  --a2ui-font-size-s: 12px;
+  --a2ui-font-size-m: 14px;
+  --a2ui-font-size-l: 16px;
+  --a2ui-font-size-xl: 20px;
+  --a2ui-font-size-2xl: 24px;
+  --a2ui-font-scale: 1;
+  --a2ui-line-height-body: 1.5;
+  --a2ui-line-height-headings: 1.2;
+  --a2ui-spacing-xs: 4px;
+  --a2ui-spacing-s: 8px;
+  --a2ui-spacing-m: 12px;
+  --a2ui-spacing-l: 16px;
+  --a2ui-spacing-xl: 24px;
+  --a2ui-grid-base: 4px;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}

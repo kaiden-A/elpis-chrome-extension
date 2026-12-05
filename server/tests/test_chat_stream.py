@@ -13,9 +13,9 @@ from app.main import app
 CATALOG_ID = "https://elpis.app/a2ui/catalog/v1"
 
 
-def test_settings() -> Settings:
-    return Settings(
-        _env_file=None,
+def settings_override() -> Settings:
+    return Settings(  # pyright: ignore[reportCallIssue]
+        _env_file=None,  # pyright: ignore[reportCallIssue]
         auth_mode="token",
         extension_token="test-token",
         elpis_url="https://elpis.test",
@@ -26,7 +26,7 @@ def test_settings() -> Settings:
 
 @pytest.fixture(autouse=True)
 def override_settings():
-    app.dependency_overrides[get_settings] = test_settings
+    app.dependency_overrides[get_settings] = settings_override
     yield
     app.dependency_overrides.clear()
 
@@ -63,12 +63,7 @@ async def test_chat_streams_text_and_a2ui() -> None:
             ],
         },
     }
-    model_text = (
-        "Here is a quick check.\n"
-        "<a2ui-json>\n"
-        + json.dumps([quiz])
-        + "\n</a2ui-json>"
-    )
+    model_text = "Here is a quick check.\n<a2ui-json>\n" + json.dumps([quiz]) + "\n</a2ui-json>"
     respx.post("https://elpis.test/api/agents/v1/chat/completions").mock(
         return_value=httpx.Response(
             200,

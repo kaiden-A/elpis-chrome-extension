@@ -23,7 +23,6 @@ export const Quiz = createComponentImplementation(QuizApi, ({ props }) => {
       answers[itemIndex] === item.correctIndex ? total + 1 : total,
     0,
   );
-  const answered = revealed.filter(Boolean).length;
 
   const choose = (optionIndex: number) => {
     if (!question || isRevealed) return;
@@ -105,7 +104,7 @@ export const Quiz = createComponentImplementation(QuizApi, ({ props }) => {
           </div>
         </div>
         <div className="ec-quiz-score">
-          {score}/{answered || 0}
+          {score}/{questions.length}
         </div>
       </div>
       <div className="ec-quiz-progress">

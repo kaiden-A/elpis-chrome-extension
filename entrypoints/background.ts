@@ -1,4 +1,4 @@
-export const PENDING_SELECTION_KEY = "elpis:pendingSelection";
+import { PENDING_SELECTION_KEY } from "@/lib/constants";
 
 type PendingSelection = {
   text: string;

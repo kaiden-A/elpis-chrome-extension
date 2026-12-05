@@ -35,6 +35,31 @@ STREAM_HEADERS = {
     "X-Accel-Buffering": "no",
 }
 
+UI_HINTS = (
+    "quiz",
+    "test me",
+    "flashcard",
+    "chart",
+    "graph",
+    "plot",
+    "table",
+    "analy",
+    "compare",
+    "dashboard",
+    "metric",
+    "plan",
+    "checklist",
+    "timeline",
+    "steps",
+)
+
+
+def _needs_ui(request: ChatRequest) -> bool:
+    if request.mode in {"quiz", "analyze", "plan"}:
+        return True
+    text = request.message.lower()
+    return any(hint in text for hint in UI_HINTS)
+
 
 def _check_message_size(request: ChatRequest, settings: Settings) -> None:
     if len(request.message) > settings.max_message_chars:
@@ -67,19 +92,21 @@ async def _stream_turn(
     settings: Settings,
     messages: list[dict[str, str]],
     meta: dict,
-    runtime: A2uiRuntime,
+    runtime: A2uiRuntime | None,
     renderer_capabilities: dict | None,
 ) -> StreamingResponse:
-    try:
-        processor = runtime.create_processor(renderer_capabilities)
-    except A2uiConfigError as exc:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    processor = None
+    if runtime is not None:
+        try:
+            processor = runtime.create_processor(renderer_capabilities)
+        except A2uiConfigError as exc:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
 
     async def events():
         started = time.monotonic()
         usage: dict | None = None
         surface_map: dict[str, str] = {}
-        a2ui_stream = processor.open_stream(after_rejected_block="continue")
+        a2ui_stream = processor.open_stream(after_rejected_block="continue") if processor else None
         a2ui_broken = False
 
         def parts_to_events(parts) -> list[str]:
@@ -106,7 +133,14 @@ async def _stream_turn(
             return out
 
         async with concurrency_gate.slot(principal.id, settings.max_concurrent_streams):
-            yield sse("meta", {**meta, "catalogId": runtime.catalog_id, "a2ui": True})
+            yield sse(
+                "meta",
+                {
+                    **meta,
+                    "catalogId": runtime.catalog_id if runtime else settings.catalog_id,
+                    "a2ui": runtime is not None,
+                },
+            )
             try:
                 async for delta in heartbeat(stream_chat(settings, messages), interval=15.0):
                     if await http_request.is_disconnected():
@@ -117,6 +151,9 @@ async def _stream_turn(
                     if delta.usage:
                         usage = delta.usage
                     if not delta.text:
+                        continue
+                    if a2ui_stream is None:
+                        yield sse("text", {"delta": delta.text})
                         continue
                     if a2ui_broken:
                         yield sse("text", {"delta": delta.text})
@@ -136,7 +173,7 @@ async def _stream_turn(
                             },
                         )
 
-                if not a2ui_broken:
+                if a2ui_stream is not None and not a2ui_broken:
                     try:
                         for event in parts_to_events(a2ui_stream.close()):
                             yield event
@@ -162,11 +199,17 @@ async def _stream_turn(
                 raise
             except ElpisError as exc:
                 log.warning("Elpis chat failed: %s", exc)
+                if exc.status_code == 401:
+                    message = "Elpis rejected the server's API key. Check ELPIS_AGENT_API_KEY."
+                elif exc.status_code == 429:
+                    message = "Elpis is rate-limiting requests. Try again shortly."
+                else:
+                    message = "Elpis is not reachable right now."
                 yield sse(
                     "error",
                     {
                         "code": "ELPIS_UNAVAILABLE",
-                        "message": "Elpis is not reachable right now.",
+                        "message": message,
                         "retryable": True,
                     },
                 )
@@ -198,14 +241,19 @@ async def chat(
         )
     _check_message_size(payload, settings)
     rate_limiter.check(principal.id, settings.requests_per_minute)
-    runtime = _runtime(settings)
+    needs_ui = _needs_ui(payload)
+    runtime = _runtime(settings) if needs_ui else None
 
     if not payload.conversationId:
         payload = payload.model_copy(update={"conversationId": f"conv_{uuid.uuid4().hex}"})
     if not payload.messageId:
         payload = payload.model_copy(update={"messageId": f"msg_{uuid.uuid4().hex}"})
 
-    messages = build_messages(payload, settings, a2ui_snippet=runtime.prompt_snippet)
+    messages = build_messages(
+        payload,
+        settings,
+        a2ui_snippet=runtime.prompt_snippet if runtime else None,
+    )
     meta = {
         "conversationId": payload.conversationId,
         "messageId": payload.messageId,

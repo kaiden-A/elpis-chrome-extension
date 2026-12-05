@@ -1,0 +1,52 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "quiz_example",
+      "catalogId": "https://elpis.app/a2ui/catalog/v1",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "child": "body"
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": ["heading", "quiz", "note"]
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "## Cell biology check"
+        },
+        {
+          "id": "quiz",
+          "component": "Quiz",
+          "title": "Cell biology",
+          "questions": [
+            {
+              "prompt": "Which organelle produces most of the cell's ATP?",
+              "options": ["Nucleus", "Mitochondria", "Ribosome", "Golgi apparatus"],
+              "correctIndex": 1,
+              "explanation": "Mitochondria generate ATP through oxidative phosphorylation."
+            },
+            {
+              "prompt": "What does a ribosome do?",
+              "options": ["Builds proteins", "Stores DNA", "Digests waste", "Moves the cell"],
+              "correctIndex": 0,
+              "explanation": "Ribosomes translate mRNA into proteins."
+            }
+          ]
+        },
+        {
+          "id": "note",
+          "component": "Callout",
+          "tone": "info",
+          "title": "Grounded in the page",
+          "body": "These questions use only the **cell biology** section you were reading."
+        }
+      ]
+    }
+  }
+]
