@@ -1,0 +1,38 @@
+{
+  "name": "elpis-copilot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Page-aware AI copilot with A2UI generative interfaces.",
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "dev:firefox": "wxt -b firefox",
+    "build": "wxt build",
+    "build:firefox": "wxt build -b firefox",
+    "zip": "wxt zip",
+    "zip:firefox": "wxt zip -b firefox",
+    "compile": "tsc --noEmit",
+    "catalog:export": "tsx scripts/export-catalog.ts",
+    "catalog:check": "tsx scripts/export-catalog.ts --check",
+    "postinstall": "wxt prepare"
+  },
+  "dependencies": {
+    "@a2ui/react": "^0.17.0",
+    "@a2ui/web_core": "^0.17.0",
+    "clsx": "^2.1.1",
+    "idb": "^8.0.4",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "recharts": "^3.11.3",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@wxt-dev/module-react": "^1.1.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "web-ext": "^10.5.0",
+    "wxt": "^0.21.3"
+  }
+}
