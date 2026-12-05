@@ -1,7 +1,10 @@
 import { defineConfig } from "wxt";
 
+const noBrowser = process.env.ELPIS_NO_BROWSER === "1";
+
 export default defineConfig({
   modules: ["@wxt-dev/module-react"],
+  webExt: noBrowser ? { disabled: true } : undefined,
   manifest: {
     name: "Elpis Copilot",
     description: "A page-aware AI copilot with native, generative interfaces.",

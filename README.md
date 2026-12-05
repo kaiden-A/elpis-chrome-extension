@@ -63,6 +63,16 @@ The only external blocker is a valid Elpis Agent API Key. See
 
 ## Quick start
 
+### 0. Install
+
+From the repository root:
+
+```bash
+npm install
+cd server && uv sync
+cd ..
+```
+
 ### 1. Create the Elpis agent
 
 In Elpis:
@@ -96,32 +106,50 @@ EXTENSION_TOKEN=<a long random string>
 `EXTENSION_TOKEN` is only for local development. Never put the Elpis key in the
 extension or in a committed file.
 
-### 3. Run the server
+### 3. Run both the server and WXT
+
+From the repository root:
 
 ```bash
-cd server
-uv sync
-uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8787
+npm run dev
 ```
 
-Check:
+This starts the FastAPI server on `http://127.0.0.1:8787` and the WXT dev build,
+prints prefixed `[server]` / `[wxt]` logs, waits for the API health check, and
+stops both when you press `Ctrl+C`.
+
+Useful variants:
 
 ```bash
-curl http://127.0.0.1:8787/healthz
+npm run dev:server       # API only
+npm run dev:wxt          # WXT only
+npm run dev -- --no-browser   # both, without opening a browser
 ```
 
-### 4. Build and load the extension
+The script uses `uv run --directory server`, so `uv` must be on your PATH. The
+extension API URL and all secrets still come from `server/.env`.
+
+If the server log says `authMode: zitadel`, add the extension redirect URI in
+Zitadel before signing in; see [Zitadel sign-in](#zitadel-sign-in-hosted). For
+local token testing, set `AUTH_MODE=token` in `server/.env` and restart.
+
+### 4. Open the extension
+
+With `npm run dev`, WXT opens a Chrome window with the development extension. If
+you used `--no-browser`, load `.output/chrome-mv3-dev` manually from
+`chrome://extensions` → **Load unpacked**.
+
+For a production build:
 
 ```bash
-npm install
 npm run build
 ```
 
-Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and
-select `.output/chrome-mv3`.
+then load `.output/chrome-mv3`.
 
-Open the Elpis toolbar button (or `Ctrl+Shift+E`). Paste the value of
-`EXTENSION_TOKEN` into the setup screen.
+On first open, paste the value of `EXTENSION_TOKEN` from `server/.env` into the
+setup screen (when `AUTH_MODE=token`), or use **Sign in with Elysiaa SSO** (when
+`AUTH_MODE=zitadel`).
 
 ### 5. Try it
 
