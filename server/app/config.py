@@ -81,11 +81,7 @@ class Settings(BaseSettings):
 
     @property
     def zitadel_configured(self) -> bool:
-        return bool(
-            self.zitadel_issuer
-            and self.zitadel_client_id
-            and len(self.app_secret) >= 32
-        )
+        return bool(self.zitadel_issuer and self.zitadel_client_id and len(self.app_secret) >= 32)
 
     @property
     def allowed_origins(self) -> list[str]:

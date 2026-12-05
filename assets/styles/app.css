@@ -852,6 +852,37 @@ button:disabled {
   white-space: nowrap;
 }
 
+.ec-page-access {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ec-page-access .ec-page-error {
+  line-height: 1.25;
+  white-space: normal;
+}
+
+.ec-page-allow {
+  flex: 0 0 auto;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--ec-green) 40%, var(--ec-line));
+  border-radius: 7px;
+  background: var(--ec-green-soft);
+  color: var(--ec-green);
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.ec-page-allow:hover:not(:disabled) {
+  background: var(--ec-green);
+  color: light-dark(#ffffff, #0f160f);
+}
+
 .ec-mode {
   flex: 0 0 auto;
 }

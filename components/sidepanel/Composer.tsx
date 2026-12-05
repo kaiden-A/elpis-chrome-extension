@@ -23,6 +23,7 @@ export function Composer({
   page,
   onCapturePage,
   onClearPage,
+  onAllowPage,
   pageLoading,
   pageError,
 }: {
@@ -36,6 +37,7 @@ export function Composer({
   page: PageContext | null;
   onCapturePage: () => void;
   onClearPage: () => void;
+  onAllowPage?: () => void;
   pageLoading: boolean;
   pageError: string | null;
 }) {
@@ -62,6 +64,7 @@ export function Composer({
           error={pageError}
           onCapture={onCapturePage}
           onClear={onClearPage}
+          onAllow={onAllowPage}
         />
         <label className="ec-mode">
           <span className="sr-only">Answer mode</span>

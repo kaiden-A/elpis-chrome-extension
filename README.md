@@ -319,9 +319,13 @@ missing step. The current unpacked build reports the id
 `kmfpomgcngmhbmopjhecahkemmigmdlc`; add
 `https://kmfpomgcngmhbmopjhecahkemmigmdlc.chromiumapp.org/`.
 
-**“Elpis could not read this page.”** Click the Elpis toolbar button on that tab
-first; `activeTab` is granted by that invocation. Protected pages and PDF viewers
-cannot be read. Select text and use the context menu as a fallback.
+**“Elpis needs permission to read this page.”** The side panel stays open across
+tabs, but Chrome only grants `activeTab` for the tab where you invoked Elpis. Click
+**Allow page access** in the composer and accept Chrome’s prompt, or click the Elpis
+toolbar button while on that page and try again. When Chrome hides the tab URL, the
+prompt covers `http`/`https` pages; when it knows the site, it asks for that site
+only. Protected pages and PDF viewers still cannot be read. Select text and use the
+context menu as a fallback.
 
 **The extension shows the token screen after restarting the server.** In
 `AUTH_MODE=token`, the token stays in `chrome.storage.local`; clear it from

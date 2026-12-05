@@ -7,13 +7,28 @@ export function PageChip({
   error,
   onCapture,
   onClear,
+  onAllow,
 }: {
   page: PageContext | null;
   loading: boolean;
   error: string | null;
   onCapture: () => void;
   onClear: () => void;
+  onAllow?: () => void;
 }) {
+  if (error) {
+    return (
+      <div className="ec-page-access">
+        <span className="ec-page-error">{error}</span>
+        {onAllow ? (
+          <button type="button" className="ec-page-allow" onClick={onAllow} disabled={loading}>
+            {loading ? "Allowing…" : "Allow page access"}
+          </button>
+        ) : null}
+      </div>
+    );
+  }
+
   if (!page) {
     return (
       <div className="ec-page-chip-row">
@@ -21,7 +36,6 @@ export function PageChip({
           <Icon name="page" size={14} />
           <span>{loading ? "Reading page…" : "Use this page"}</span>
         </button>
-        {error ? <span className="ec-page-error">{error}</span> : null}
       </div>
     );
   }

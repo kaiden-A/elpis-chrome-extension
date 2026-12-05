@@ -22,7 +22,7 @@ import { clearToken, getToken, setToken } from "@/lib/auth";
 import { createProcessor, rendererCapabilities, useA2ui } from "@/lib/a2ui/useA2ui";
 import { saveCanvasSurface } from "@/lib/canvas";
 import { PENDING_SELECTION_KEY } from "@/lib/constants";
-import { capturePageContext } from "@/lib/page-context";
+import { capturePageContext, PageAccessError, requestPagePermission } from "@/lib/page-context";
 import {
   clearConversations,
   deleteConversation,
@@ -91,6 +91,8 @@ export default function App() {
   const [pageContext, setPageContext] = useState<PageContext | null>(null);
   const [pageLoading, setPageLoading] = useState(false);
   const [pageError, setPageError] = useState<string | null>(null);
+  const [pageNeedsPermission, setPageNeedsPermission] = useState(false);
+  const [pagePermissionOrigin, setPagePermissionOrigin] = useState<string | null>(null);
 
   const [settings, setSettings] = useState<Settings>({ theme: "system" });
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -234,6 +236,8 @@ export default function App() {
     setProcessor(nextProcessor);
     setPageContext(null);
     setPageError(null);
+    setPageNeedsPermission(false);
+    setPagePermissionOrigin(null);
     setHistoryOpen(false);
   };
 
@@ -245,6 +249,8 @@ export default function App() {
     setProcessor(makeProcessor());
     setPageContext(null);
     setPageError(null);
+    setPageNeedsPermission(false);
+    setPagePermissionOrigin(null);
     setInput("");
     setHistoryOpen(false);
     window.setTimeout(() => {
@@ -278,6 +284,8 @@ export default function App() {
   const capturePage = async (options?: { includeTables?: boolean }) => {
     setPageLoading(true);
     setPageError(null);
+    setPageNeedsPermission(false);
+    setPagePermissionOrigin(null);
     try {
       const page = await capturePageContext({ includeTables: options?.includeTables ?? true });
       if (!page.text && !page.selection && page.tables.length === 0) {
@@ -286,10 +294,32 @@ export default function App() {
       setPageContext(page);
       return page;
     } catch (error) {
+      if (error instanceof PageAccessError && error.code === "permission") {
+        setPageNeedsPermission(true);
+        setPagePermissionOrigin(error.origin ?? null);
+      }
       setPageError(
         error instanceof Error ? error.message : "Elpis could not read this page.",
       );
       return null;
+    } finally {
+      setPageLoading(false);
+    }
+  };
+
+  const allowPageSite = async () => {
+    if (!pageNeedsPermission) return;
+    setPageLoading(true);
+    try {
+      const granted = await requestPagePermission(pagePermissionOrigin ?? undefined);
+      if (!granted) {
+        setPageError("Page access was not granted.");
+        return;
+      }
+      setPageNeedsPermission(false);
+      setPagePermissionOrigin(null);
+      setPageError(null);
+      await capturePage();
     } finally {
       setPageLoading(false);
     }
@@ -724,7 +754,10 @@ export default function App() {
         onClearPage={() => {
           setPageContext(null);
           setPageError(null);
+          setPageNeedsPermission(false);
+          setPagePermissionOrigin(null);
         }}
+        onAllowPage={pageNeedsPermission ? () => void allowPageSite() : undefined}
         pageLoading={pageLoading}
         pageError={pageError}
       />
