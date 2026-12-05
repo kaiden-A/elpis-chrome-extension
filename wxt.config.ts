@@ -1,6 +1,33 @@
-import { defineConfig } from 'wxt';
+import { defineConfig } from "wxt";
 
-// See https://wxt.dev/api/reference/wxt/interfaces/inlineconfig.html
 export default defineConfig({
-  modules: ['@wxt-dev/module-react'],
+  modules: ["@wxt-dev/module-react"],
+  manifest: {
+    name: "Elpis Copilot",
+    description: "A page-aware AI copilot with native, generative interfaces.",
+    version: "0.1.0",
+    permissions: [
+      "storage",
+      "scripting",
+      "activeTab",
+      "contextMenus",
+      "identity",
+    ],
+    host_permissions: [
+      "http://127.0.0.1:8787/*",
+      "http://localhost:8787/*",
+    ],
+    commands: {
+      "open-elpis": {
+        suggested_key: {
+          default: "Ctrl+Shift+E",
+          mac: "Command+Shift+E",
+        },
+        description: "Open Elpis Copilot",
+      },
+    },
+    action: {
+      default_title: "Open Elpis Copilot",
+    },
+  },
 });
