@@ -52,7 +52,7 @@ class Settings(BaseSettings):
     max_history_messages: int = 20
     max_history_chars: int = 32_000
     max_page_chars: int = 24_000
-    max_output_tokens: int = 4096
+    max_output_tokens: int = 16_384
     requests_per_minute: int = 20
     max_concurrent_streams: int = 2
 

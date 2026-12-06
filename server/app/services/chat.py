@@ -87,16 +87,31 @@ async def heartbeat[T](
     *,
     interval: float = 15.0,
 ) -> AsyncIterator[T | None]:
-    """Yield stream items, or None when the upstream is quiet for `interval`."""
+    """Yield stream items, or None when the upstream is quiet for `interval`.
+
+    A heartbeat must never cancel the upstream iterator. Waiting for the next
+    item in a separate task keeps it pending across quiet periods, so a model
+    that spends 30 seconds reasoning before its first token is not disconnected.
+    """
     import asyncio
 
     iterator = stream.__aiter__()
-    while True:
-        try:
-            item = await asyncio.wait_for(anext(iterator), timeout=interval)
-        except StopAsyncIteration:
-            return
-        except TimeoutError:
-            yield None
-            continue
-        yield item
+    pending: asyncio.Task[T] | None = None
+    try:
+        while True:
+            if pending is None:
+                pending = asyncio.ensure_future(anext(iterator))
+            done, _ = await asyncio.wait({pending}, timeout=interval)
+            if not done:
+                yield None
+                continue
+            try:
+                item = pending.result()
+            except StopAsyncIteration:
+                return
+            finally:
+                pending = None
+            yield item
+    finally:
+        if pending is not None:
+            pending.cancel()

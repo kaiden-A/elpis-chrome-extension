@@ -439,11 +439,17 @@ export default function App() {
     } finally {
       setStreaming(false);
       abortRef.current = null;
-      const finalMessages = messagesRef.current.map((message) =>
-        message.id === assistantId && message.status === "streaming"
-          ? { ...message, status: "done" as const }
-          : message,
-      );
+      const finalMessages = messagesRef.current.map((message) => {
+        if (message.id !== assistantId || message.status !== "streaming") return message;
+        if (!message.content && !message.surfaceId && !message.uiError) {
+          return {
+            ...message,
+            status: "error" as const,
+            error: "Elpis returned an empty answer. Please try again.",
+          };
+        }
+        return { ...message, status: "done" as const };
+      });
       setMessages(finalMessages);
       persist(finalMessages, conversationId);
     }

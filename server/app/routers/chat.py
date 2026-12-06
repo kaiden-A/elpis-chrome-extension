@@ -106,19 +106,26 @@ async def _stream_turn(
         started = time.monotonic()
         usage: dict | None = None
         surface_map: dict[str, str] = {}
-        a2ui_stream = processor.open_stream(after_rejected_block="continue") if processor else None
+        a2ui_stream = None
         a2ui_broken = False
+        saw_text = False
+        saw_ui = False
+        saw_ui_error = False
 
         def parts_to_events(parts) -> list[str]:
+            nonlocal saw_text, saw_ui, saw_ui_error
             out: list[str] = []
             for part in parts:
                 if isinstance(part, TextPart):
                     if part.text:
+                        saw_text = True
                         out.append(sse("text", {"delta": part.text}))
                 elif isinstance(part, A2uiPart):
                     for message in serialize_messages(part.a2ui, surface_map=surface_map):
+                        saw_ui = True
                         out.append(sse("a2ui", message))
                 elif isinstance(part, ErrorPart):
+                    saw_ui_error = True
                     log.warning("A2UI block rejected: %s", part.error)
                     out.append(
                         sse(
@@ -132,6 +139,69 @@ async def _stream_turn(
                     )
             return out
 
+        async def run_attempt(max_tokens: int):
+            nonlocal usage, a2ui_stream, a2ui_broken, saw_text, saw_ui, saw_ui_error
+            a2ui_stream = (
+                processor.open_stream(after_rejected_block="continue") if processor else None
+            )
+            a2ui_broken = False
+            saw_text = False
+            saw_ui = False
+            saw_ui_error = False
+
+            async for delta in heartbeat(
+                stream_chat(settings, messages, max_tokens=max_tokens),
+                interval=15.0,
+            ):
+                if await http_request.is_disconnected():
+                    return
+                if delta is None:
+                    yield ": ping\n\n"
+                    continue
+                if delta.usage:
+                    usage = delta.usage
+                if not delta.text:
+                    continue
+                if a2ui_stream is None:
+                    saw_text = True
+                    yield sse("text", {"delta": delta.text})
+                    continue
+                if a2ui_broken:
+                    saw_text = True
+                    yield sse("text", {"delta": delta.text})
+                    continue
+                try:
+                    for event in parts_to_events(a2ui_stream.feed(delta.text)):
+                        yield event
+                except A2uiError as exc:
+                    log.warning("A2UI stream stopped: %s", exc)
+                    a2ui_broken = True
+                    saw_ui_error = True
+                    yield sse(
+                        "ui_error",
+                        {
+                            "code": "A2UI_STREAM",
+                            "message": describe_error(exc),
+                            "retryable": True,
+                        },
+                    )
+
+            if a2ui_stream is not None and not a2ui_broken:
+                try:
+                    for event in parts_to_events(a2ui_stream.close()):
+                        yield event
+                except A2uiError as exc:
+                    log.warning("A2UI stream close failed: %s", exc)
+                    saw_ui_error = True
+                    yield sse(
+                        "ui_error",
+                        {
+                            "code": "A2UI_STREAM",
+                            "message": describe_error(exc),
+                            "retryable": True,
+                        },
+                    )
+
         async with concurrency_gate.slot(principal.id, settings.max_concurrent_streams):
             yield sse(
                 "meta",
@@ -142,51 +212,37 @@ async def _stream_turn(
                 },
             )
             try:
-                async for delta in heartbeat(stream_chat(settings, messages), interval=15.0):
-                    if await http_request.is_disconnected():
-                        return
-                    if delta is None:
-                        yield ": ping\n\n"
-                        continue
-                    if delta.usage:
-                        usage = delta.usage
-                    if not delta.text:
-                        continue
-                    if a2ui_stream is None:
-                        yield sse("text", {"delta": delta.text})
-                        continue
-                    if a2ui_broken:
-                        yield sse("text", {"delta": delta.text})
-                        continue
-                    try:
-                        for event in parts_to_events(a2ui_stream.feed(delta.text)):
-                            yield event
-                    except A2uiError as exc:
-                        log.warning("A2UI stream stopped: %s", exc)
-                        a2ui_broken = True
-                        yield sse(
-                            "ui_error",
-                            {
-                                "code": "A2UI_STREAM",
-                                "message": describe_error(exc),
-                                "retryable": True,
-                            },
+                first_budget = settings.max_output_tokens
+                retry_budget = max(32_768, first_budget * 2)
+                for attempt, budget in enumerate((first_budget, retry_budget)):
+                    async for event in run_attempt(budget):
+                        yield event
+                    if saw_text or saw_ui or saw_ui_error:
+                        break
+                    if attempt == 0:
+                        log.warning(
+                            "Elpis returned no content for %s with %s output tokens; "
+                            "retrying with %s",
+                            meta.get("messageId"),
+                            budget,
+                            retry_budget,
                         )
-
-                if a2ui_stream is not None and not a2ui_broken:
-                    try:
-                        for event in parts_to_events(a2ui_stream.close()):
-                            yield event
-                    except A2uiError as exc:
-                        log.warning("A2UI stream close failed: %s", exc)
-                        yield sse(
-                            "ui_error",
-                            {
-                                "code": "A2UI_STREAM",
-                                "message": describe_error(exc),
-                                "retryable": True,
-                            },
-                        )
+                        continue
+                    log.warning(
+                        "Elpis returned only reasoning for %s after a retry",
+                        meta.get("messageId"),
+                    )
+                    yield sse(
+                        "error",
+                        {
+                            "code": "ELPIS_EMPTY",
+                            "message": (
+                                "Elpis used the whole response on internal reasoning. "
+                                "Try again, or raise MAX_OUTPUT_TOKENS."
+                            ),
+                            "retryable": True,
+                        },
+                    )
 
                 yield sse(
                     "done",

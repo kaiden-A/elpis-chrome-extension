@@ -81,6 +81,7 @@ async def stream_chat(
     messages: list[dict[str, str]],
     *,
     temperature: float = 0.3,
+    max_tokens: int | None = None,
 ) -> AsyncIterator[ElpisDelta]:
     """Stream Elpis chat-completion deltas.
 
@@ -96,7 +97,7 @@ async def stream_chat(
         "messages": messages,
         "stream": True,
         "temperature": temperature,
-        "max_tokens": settings.max_output_tokens,
+        "max_tokens": max_tokens or settings.max_output_tokens,
     }
     headers = {
         "Authorization": f"Bearer {settings.elpis_agent_api_key}",
